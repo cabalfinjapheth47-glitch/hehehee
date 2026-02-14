@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Special Message 🌹</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@400;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root { --primary: #ff4d6d; --bg: #fff0f3; }
+        body {
+            display: flex; justify-content: center; align-items: center;
+            height: 100vh; margin: 0; background: var(--bg);
+            font-family: 'Quicksand', sans-serif; overflow: hidden;
+        }
+        #card {
+            background: rgba(255, 255, 255, 0.95); padding: 50px 30px;
+            border-radius: 30px; box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+            text-align: center; max-width: 450px; width: 85%; z-index: 10;
+        }
+        h1 { font-family: 'Dancing Script', cursive; color: var(--primary); font-size: 2.5rem; margin-bottom: 15px; }
+        p { color: #555; font-size: 1.1rem; line-height: 1.6; }
+        .btn-container { margin-top: 30px; display: flex; justify-content: center; gap: 20px; min-height: 80px; }
+        button {
+            padding: 15px 35px; border: none; border-radius: 50px;
+            cursor: pointer; font-size: 1.1rem; font-weight: bold; transition: transform 0.2s;
+        }
+        .main-btn { background: var(--primary); color: white; box-shadow: 0 5px 15px rgba(255, 77, 109, 0.3); }
+        
+        /* Fast transition for the No button to make it look like it's dodging */
+        #noBtn { 
+            background: #adb5bd; 
+            color: white; 
+            transition: all 0.1s ease-out; 
+            position: relative;
+            z-index: 999;
+        }
+
+        .hidden { display: none; }
+        .fade-in { animation: fadeIn 0.6s forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .heart { position: absolute; color: var(--primary); opacity: 0.5; animation: float 5s linear infinite; pointer-events: none; }
+        @keyframes float { 0% { transform: translateY(110vh); } 100% { transform: translateY(-10vh); } }
+    </style>
+</head>
+<body>
+
+<div id="card" class="fade-in">
+    <div id="stage1">
+        <h1>Hello Mars... 👋</h1>
+        <p>I know I usually act all cool (or cringe), but I've been wanting to tell you something for a while now.</p>
+        <div class="btn-container"><button class="main-btn" onclick="nextStage(1, 2)">What is it? ✨</button></div>
+    </div>
+
+    <div id="stage2" class="hidden">
+        <h1>You know... 💭</h1>
+        <p>Ever since nag talk kita and my mood always lighten up and I really appreciate how u listen to all my yaps and everythingg</p>
+        <div class="btn-container"><button class="main-btn" onclick="nextStage(2, 3)">Go on... 😊</button></div>
+    </div>
+
+     <div id="stage2" class="hidden">
+        <h1>I wanna ask you something po... 💭</h1>
+        <p>I really wanna ask you this personally since it's more formal but I don't think I can ask that well that's why I made this for you</p>
+        <div class="btn-container"><button class="main-btn" onclick="nextStage(2, 3)">Go on... 😊</button></div>
+    </div>
+
+    <div id="stage3" class="hidden">
+        <h1>Before I ask... 🌹</h1>
+        <p>I want you to know that I'm willing to be patient and show you how much I care. I'm not love bombing youuu huhu</p>
+        <div class="btn-container"><button class="main-btn" onclick="nextStage(3, 4)">So, the question? ❤️</button></div>
+    </div>
+
+    <div id="stage4" class="hidden">
+        <h1 id="headline">May I court you? 🌹</h1>
+        <p id="subtext">Pls Pls Pls, tsaktoha desisyon mo sa kabuhi awah 😉</p>
+        <div class="btn-container">
+            <button id="yesBtn" class="main-btn" onclick="sendResponse('Yes')">Yes</button>
+            <button id="noBtn" onmouseover="struggle()" onclick="struggle()">No</button>
+        </div>
+    </div>
+
+    <div id="success-message" class="hidden">
+        <h1 style="font-size: 4rem;">💖</h1>
+        <h1>YES!</h1>
+        <p>Tsakto na desisyon, I'll wait till ur ready na baby hehehe. abaw babyy 😊</p>
+    </div>
+
+    <form id="courtForm" action="https://formspree.io/f/mnjbdjgy" method="POST" class="hidden">
+        <input type="text" name="Response" id="responseInput">
+    </form>
+</div>
+
+<script>
+    let noAttempts = 0;
+
+    function nextStage(current, next) {
+        document.getElementById('stage' + current).style.display = 'none';
+        const nextEl = document.getElementById('stage' + next);
+        nextEl.classList.remove('hidden');
+        nextEl.classList.add('fade-in');
+    }
+
+    function struggle() {
+        const noBtn = document.getElementById('noBtn');
+        const yesBtn = document.getElementById('yesBtn');
+        const headline = document.getElementById('headline');
+        noAttempts++;
+
+        // Calculate safe random area (keeps button inside the viewport)
+        const padding = 50;
+        const maxX = window.innerWidth - noBtn.offsetWidth - padding;
+        const maxY = window.innerHeight - noBtn.offsetHeight - padding;
+        
+        const randomX = Math.max(padding, Math.floor(Math.random() * maxX));
+        const randomY = Math.max(padding, Math.floor(Math.random() * maxY));
+
+        // Apply new position instantly
+        noBtn.style.position = 'fixed';
+        noBtn.style.left = randomX + 'px';
+        noBtn.style.top = randomY + 'px';
+
+        // Make the Yes button grow bigger to make it even harder to miss
+        yesBtn.style.transform = `scale(${1 + (noAttempts * 0.25)})`;
+        
+        if (noAttempts === 1) headline.innerText = "Sure ka na gid? 🥺";
+        if (noAttempts === 3) headline.innerText = "D kagd ya like super ndi? 🥺";
+        if (noAttempts === 5) headline.innerText = "Abaw, tinguha gid mag No? 😂";
+        if (noAttempts === 7) headline.innerText = "Ma cry ko krun sge ";
+        if (noAttempts === 9) headline.innerText = "d kagd ya mag pasugot???? final?? 🥺";
+        
+        // After 10 attempts, it disappears
+        if (noAttempts >= 10) {
+            noBtn.style.opacity = '0';
+            noBtn.style.pointerEvents = 'none';
+            headline.innerText = "No button left the chat! ✨";
+            document.getElementById('subtext').innerText = "Desisyon ako huhuhu 'Yes' na plss";
+        }
+    }
+
+    async function sendResponse(answer) {
+        confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+        document.getElementById('stage4').style.display = 'none';
+        document.getElementById('success-message').classList.remove('hidden');
+        document.getElementById('success-message').classList.add('fade-in');
+        document.body.style.background = "#ffccd5";
+
+        document.getElementById('responseInput').value = answer;
+        const form = document.getElementById('courtForm');
+        await fetch(form.action, { 
+            method: 'POST', 
+            body: new FormData(form), 
+            headers: { 'Accept': 'application/json' } 
+        });
+    }
+
+    // Heart Animation
+    function createHeart() {
+        const heart = document.createElement('div');
+        heart.classList.add('heart');
+        heart.innerHTML = '❤️';
+        heart.style.left = Math.random() * 100 + 'vw';
+        heart.style.animationDuration = (Math.random() * 2 + 3) + 's';
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 5000);
+    }
+    setInterval(createHeart, 500);
+</script>
+
+</body>
+</html>
